@@ -1,10 +1,22 @@
 # Introduction
 
+<details>
+<summary>Click to expand: What is System Design?</summary>
+
 ## What is System Design?
 
-System design is **not** memorizing architectures or drawing boxes and arrows to call it a day. It's not reciting "the Netflix stack" or "Twitter architecture."
+### The Engineering Perspective
+
+System design is **not** about drawing boxes and arrows and calling it a day. It's not memorizing the "Twitter architecture" or the "Netflix stack." Those are just examples of solutions to specific problems.
 
 **System design is the art and science of making engineering trade-offs at scale.**
+
+Think of it this way: when you build a simple web application for 100 users, you might have one server running everything. But when you need to serve millions, you're making decisions about:
+- Where to store data for fast reads vs fast writes
+- How to handle failures gracefully
+- How to distribute load across multiple machines
+- How to maintain consistency while staying available
+- How to evolve the system as requirements change
 
 ### The Core Question
 
@@ -20,13 +32,18 @@ System designers think: **"What are all the ways this could NOT work, and how do
 
 ### Scale Changes Everything
 
-- **1 user clicking**: One server handles everything fine
-- **10,000 users clicking simultaneously**: Servers overload, databases struggle, networks congest
-- **Different problems require different solutions**: Each scale introduces qualitatively new challenges
+| Scale | Experience |
+|-------|------------|
+| 1 user clicking | One server handles everything fine |
+| 10,000 users clicking simultaneously | Servers overload, databases struggle, networks congest |
+| 1,000,000 users | Different problems require different solutions |
+
+Each scale introduces qualitatively new challenges.
 
 ### Engineering Judgment Over Tools
 
-System design is about building mental models, not memorizing technologies. It's the difference between:
+System design is about building mental models, not memorizing technologies:
+
 - Tool-focused: "When you need cache, use Redis"
 - Judgment-focused: "What data access patterns justify caching, and what trade-offs does it introduce?"
 
@@ -36,6 +53,11 @@ Think of a simple application you've used (to-do list, blog, chat). Consider:
 1. How would it work with 10 users?
 2. What would break with 10,000 users?
 3. What assumptions become invalid at 10,000,000 users?
+
+</details>
+
+<details>
+<summary>Click to expand: Why System Design is Important</summary>
 
 ## Why System Design is Important
 
@@ -128,3 +150,5 @@ The industry needs more engineers who can:
 - Defend their decisions with reasoning
 
 That's what I'm here to help you build - regardless of whether you're preparing for interviews, working on a large project, or leading a team.
+
+</details>
