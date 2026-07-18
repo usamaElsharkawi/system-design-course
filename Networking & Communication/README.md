@@ -114,4 +114,5 @@ Rather than:
 4. What assumptions become invalid at 10,000,000 users?
 5. What are the trade-offs of splitting that application into microservices?
 
+![Lecture 1](lecture1.png)
 </details>
