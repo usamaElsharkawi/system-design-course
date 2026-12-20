@@ -2,7 +2,7 @@
 
 > **Core questions for this lecture**
 > 1. Why does a single server become both a capacity limit and a reliability risk (single point of failure) as applications grow, and why is load balancing an architectural necessity rather than just an optimization? *(documented below; see nested file on “traffic growth is rarely linear”)*
-> 2. What is the scaling challenge — why does vertical scaling (bigger server) hit diminishing returns, and why does the solution shift to distributing workload across many machines?
+> 2. What is the scaling challenge — why does vertical scaling (bigger server) hit diminishing returns, and why does the solution shift to distributing workload across many machines? *(documented below)*
 > 3. What new problem does horizontal scaling create (coordination/traffic distribution), and how does a load balancer solve it while presenting a single interface to users?
 > 4. How does load balancing improve reliability beyond scalability — turning failure from a system-wide outage into a limited-impact event, and enabling safer maintenance/deployments?
 > 5. What is the overall journey from single server to load-balanced system, and what is the scope of this lecture vs. what will be covered later (algorithms, types, cloud solutions, HA)?
@@ -97,3 +97,85 @@ Load balancing transforms a group of independent servers into a unified platform
 ---
 
 **Unit takeaway:** A single server is both a capacity ceiling and a single point of failure. Vertical scaling buys time but does not remove the bottleneck. Horizontal scaling adds capacity but creates a coordination problem: how to distribute traffic across many machines. The load balancer solves this by sitting in front of the fleet and presenting one stable interface to users, distributing requests intelligently so the system scales and survives individual server failures.
+
+---
+
+## Q2. Vertical vs. Horizontal Scaling: Why Bigger Machines Hit a Ceiling
+
+### The two options when you need to scale
+
+Once your application gets more traffic and needs to scale, you face two fundamental choices:
+
+- **Vertical scaling** — make your existing server bigger (more CPU, more RAM, a larger machine).
+- **Horizontal scaling** — add more servers and distribute the work across them.
+
+Both add capacity, but they behave very differently as traffic grows unpredictably.
+
+### Vertical scaling: buying time, not removing the bottleneck
+
+Vertical scaling works at first. You buy a bigger server, and suddenly your application has more headroom. Response times improve, and you can handle more users than before. The lecture calls this "buying time" — and that is exactly what it is. It does not fix the underlying architectural problem; it postpones it.
+
+#### Problem 1: Traffic growth is rarely linear (the spike problem)
+
+As covered in the nested point on Q1, real traffic does not grow in a straight line. It spikes — viral moments, holiday sales, flash events — and then settles back down.
+
+If you upgrade to a bigger server based on what you need *today*, that upgrade will likely be insufficient during tomorrow's spike. You then upgrade again. And again. Each time, you are chasing the last peak rather than building for the next one.
+
+#### Problem 2: Over-provisioning on normal days
+
+Most of the time, your application is not at peak. If you bought a massive server to survive the biggest spike, that server sits mostly idle on ordinary days. You are paying for CPU, memory, and storage that you do not use most of the time. That is wasteful and expensive.
+
+#### Problem 3: Under-provisioning during spikes
+
+Conversely, if you buy based on average traffic, you will be overwhelmed during spikes. A server sized for "normal" days crashes when reality gets busy.
+
+#### Problem 4: Diminishing returns
+
+Bigger machines cost disproportionately more. A server with twice the CPU does not cost twice as much — it often costs significantly more than twice as much. And each upgrade buys you less additional headroom than the previous one. You are spending more money for less benefit each time.
+
+#### Problem 5: It does not change the architecture
+
+This is the deepest issue. Vertical scaling increases capacity, but you are **still relying on a single piece of infrastructure.** That one bigger machine is still a single point of failure. If it dies, your entire application dies. You have not removed the bottleneck; you have just made it bigger.
+
+**Simple takeaway:** Vertical scaling buys time, but it does not remove the bottleneck, it wastes money on idle resources during normal days, and it fails during unpredictable spikes.
+
+### Horizontal scaling: distributing workload across many machines
+
+Horizontal scaling takes the opposite approach. Instead of one bigger server, you add more servers and split the work among them.
+
+#### What it solves
+
+- **Capacity:** You can keep adding servers as traffic grows. There is no hard ceiling like there is with a single machine.
+- **Non-linear growth:** During a spike, you can spin up additional servers to absorb the burst. When the spike ends, you can remove them. This is elasticity — capacity that expands and contracts with actual demand.
+- **Cost efficiency:** You pay for what you use, when you use it. No paying for a massive server that sits idle most of the time.
+
+#### What it creates: the coordination challenge
+
+Horizontal scaling solves the capacity problem, but it adds a new one: **coordination.**
+
+Once you have multiple application instances, the real question is no longer "can we handle more traffic?" It becomes **"how do we distribute traffic efficiently across all available capacity?"**
+
+Think about what happens when a request arrives:
+- Which server should handle it?
+- How does a user know where to send the request?
+
+You do not want clients making those decisions. If users had to know which specific server to talk to, they would be tightly coupled to your infrastructure. As servers come and go during spikes, clients would constantly need updating. That is unmanageable at scale.
+
+The lecture notes that this coordination problem has algorithms — round robin, least connections, IP hash, and others — which will be covered in depth later. The key insight here is that **horizontal scaling gives you the capacity, but you still need a mechanism to turn those independent servers into a single scalable system from the user's perspective.**
+
+### The fundamental shift
+
+| | Vertical Scaling | Horizontal Scaling |
+|---|---|---|
+| Approach | Make one machine bigger | Add more machines |
+| Single point of failure | Still exists | Removed (with load balancing) |
+| Spikes | Hard to handle; server may crash | Can add servers temporarily |
+| Normal days | Over-provisioned (idle resources) | Right-sized; scale down when quiet |
+| Cost curve | Diminishing returns | Pay for what you use |
+| Architecture change | None — still one machine | Fundamental — many machines, coordinated |
+
+The experienced architect recognizes that the solution shifts from "make one machine bigger" to "distribute the workload across many machines." That shift is where modern scalability strategies begin.
+
+---
+
+**Unit takeaway:** Vertical scaling buys time but hits diminishing returns, wastes money on idle capacity during normal days, and fails during unpredictable spikes — all while keeping a single point of failure. Horizontal scaling distributes workload across many machines, enabling elasticity for non-linear growth, but it creates a coordination problem: how to intelligently distribute traffic. That coordination problem is what load balancing exists to solve.
