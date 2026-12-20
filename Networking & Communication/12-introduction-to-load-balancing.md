@@ -5,7 +5,7 @@
 > 2. What is the scaling challenge — why does vertical scaling (bigger server) hit diminishing returns, and why does the solution shift to distributing workload across many machines? *(documented below)*
 > 3. What new problem does horizontal scaling create (coordination/traffic distribution), and how does a load balancer solve it while presenting a single interface to users? *(documented below; see nested file on “what if the load balancer itself fails”)*
 > 4. How does load balancing improve reliability beyond scalability — turning failure from a system-wide outage into a limited-impact event, and enabling safer maintenance/deployments? *(documented below)*
-> 5. What is the overall journey from single server to load-balanced system, and what is the scope of this lecture vs. what will be covered later (algorithms, types, cloud solutions, HA)?
+> 5. What is the overall journey from single server to load-balanced system, and what is the scope of this lecture vs. what will be covered later (algorithms, types, cloud solutions, HA)? *(documented below)*
 
 ---
 
@@ -322,3 +322,70 @@ So the load balancer *can* be a SPOF, but production systems eliminate that by m
 ---
 
 **Unit takeaway:** With a single server, every failure is a system-wide outage because there is no alternate path. With load balancing across multiple machines, failure of one server is contained — the load balancer redirects traffic to healthy servers, and the system keeps operating. This changes the architect's mindset from "prevent all failures" to "assume failures will happen and limit their impact." It also makes maintenance and deployments safer, since servers can be updated one at a time without downtime. At scale, reliability is just as important as capacity, and load balancing delivers both through redundancy plus intelligent traffic distribution.
+
+---
+
+## Q5. The Overall Journey: From Single Server to Load-Balanced System
+
+### The journey, step by step
+
+The lecture frames load balancing as part of a progression that almost every growing application goes through:
+
+**Step 1: Single server**
+Everything starts on one machine. It works fine early on — few users, modest traffic, simple to manage, no coordination needed.
+
+**Step 2: Success arrives — the server becomes a problem**
+More users, more requests, more data. The single server becomes both a **capacity limit** (it can only do so much work) and a **reliability risk** (single point of failure — if it dies, the whole application dies).
+
+**Step 3: Vertical scaling — buying time**
+You make the server bigger (more CPU, RAM). This helps initially but hits diminishing returns, wastes money on idle capacity during normal days, fails during unpredictable spikes, and — most importantly — does not change the architecture. You still have one machine that can take everything down.
+
+**Step 4: Horizontal scaling — new capacity, new problem**
+You add more servers. Capacity increases, but now you have a **coordination problem**: how to distribute traffic across many machines without making clients aware of infrastructure complexity.
+
+**Step 5: Load balancer — the architectural solution**
+You place a load balancer in front of the server fleet. Clients talk to one stable interface. The load balancer distributes requests intelligently across healthy servers. The system scales, survives individual server failures, and allows safer maintenance and deployments.
+
+### Scope of this lecture vs. what comes later
+
+#### Scope of this lecture (the "why" and "what")
+
+This lecture is **foundational**. It focuses on:
+
+- Why load balancing becomes necessary as applications grow beyond a single server
+- The difference between vertical and horizontal scaling
+- Why a single server is both a bottleneck and a single point of failure
+- How a load balancer creates a single interface for users while hiding infrastructure complexity
+- How load balancing improves reliability (not just scalability)
+- The mindset shift: from "prevent all failures" to "assume failures and limit their impact"
+
+In short: this lecture answers **"Why do we need load balancing?"** and **"What problem does it solve?"**
+
+#### What will be covered later (in the scalability section)
+
+The lecture explicitly notes it will revisit load balancing in much greater depth later, covering:
+
+- **Load balancing algorithms** — round robin, least connections, IP hash, and others (how the balancer actually decides which server gets each request)
+- **Different types of load balancers** — Layer 4 vs Layer 7, hardware vs software, etc.
+- **Cloud solutions** — AWS ALB/NLB, Azure Load Balancer, GCP Cloud Load Balancing
+- **High availability architectures** — making the load balancer layer itself redundant (which we touched on in the nested point about load balancer failure)
+
+This lecture builds the foundation; the later scalability section fills in the mechanics.
+
+---
+
+**Unit takeaway:** The journey is: single server → success creates bottleneck and SPOF → vertical scaling buys time but doesn't remove the bottleneck → horizontal scaling adds capacity but creates a coordination problem → load balancer solves coordination by presenting one stable interface and distributing traffic intelligently. This lecture covers the "why" and "what" of load balancing at a foundational level; algorithms, types, cloud solutions, and HA architectures are covered later in the scalability section.
+
+---
+
+## Gap Pass — Lecture #12
+
+The transcript covered all five core questions thoroughly. Two related items were addressed as nested points:
+
+1. **Traffic growth is rarely linear** — documented as a nested file linked from Q1.
+2. **What if the load balancer itself fails?** — documented as a nested file linked from Q4.
+
+The transcript mentions that interview questions with a PDF of detailed answers are available in lecture resources, but that PDF was not included in the source provided, so nothing conceptual is missing from the transcript itself.
+
+**Gap-pass takeaway:** All five questions for Lecture #12 are documented. The next lecture (#13) will cover API gateways.
+
