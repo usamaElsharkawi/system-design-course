@@ -3,7 +3,7 @@
 > **Core questions for this lecture**
 > 1. Why does a single server become both a capacity limit and a reliability risk (single point of failure) as applications grow, and why is load balancing an architectural necessity rather than just an optimization? *(documented below; see nested file on “traffic growth is rarely linear”)*
 > 2. What is the scaling challenge — why does vertical scaling (bigger server) hit diminishing returns, and why does the solution shift to distributing workload across many machines? *(documented below)*
-> 3. What new problem does horizontal scaling create (coordination/traffic distribution), and how does a load balancer solve it while presenting a single interface to users?
+> 3. What new problem does horizontal scaling create (coordination/traffic distribution), and how does a load balancer solve it while presenting a single interface to users? *(documented below)*
 > 4. How does load balancing improve reliability beyond scalability — turning failure from a system-wide outage into a limited-impact event, and enabling safer maintenance/deployments?
 > 5. What is the overall journey from single server to load-balanced system, and what is the scope of this lecture vs. what will be covered later (algorithms, types, cloud solutions, HA)?
 
@@ -179,3 +179,68 @@ The experienced architect recognizes that the solution shifts from "make one mac
 ---
 
 **Unit takeaway:** Vertical scaling buys time but hits diminishing returns, wastes money on idle capacity during normal days, and fails during unpredictable spikes — all while keeping a single point of failure. Horizontal scaling distributes workload across many machines, enabling elasticity for non-linear growth, but it creates a coordination problem: how to intelligently distribute traffic. That coordination problem is what load balancing exists to solve.
+
+---
+
+## Q3. The Coordination Problem: How Horizontal Scaling Creates a Need for Load Balancing
+
+### The problem horizontal scaling creates
+
+You solved capacity by adding more servers. But now you have a new problem: **coordination.**
+
+With one server, there was no question about where a request goes — there was only one destination. With many servers, every incoming request needs to be assigned to a specific machine. So two questions appear immediately:
+
+1. **Which server should handle this request?**
+2. **How does the user know where to send it?**
+
+### Why you can't make clients decide
+
+You might think: "Why not just tell clients the list of server IPs and let them pick?" This creates serious problems:
+
+- **Tight coupling:** Clients become tightly coupled to your infrastructure. They need to know every server's address.
+- **Infrastructure changes break clients:** When you add a server during a spike or remove one during maintenance, every client needs an updated list.
+- **No intelligence:** A client picking randomly might send all its requests to one overloaded server while another sits idle.
+- **No health awareness:** A client has no way to know if a server is down, slow, or undergoing maintenance.
+
+This is unmanageable at scale. The coordination burden should not fall on users.
+
+### The load balancer: a single interface in front of many servers
+
+The architectural solution is to insert a **load balancer** between clients and the server fleet. Instead of exposing multiple application servers directly to users, you expose **one entry point** — the load balancer.
+
+From the client's perspective:
+- There is **only one destination** (one DNS name, one IP, one URL).
+- The client sends its request to the load balancer and never needs to know which backend server will handle it.
+
+Behind the scenes:
+- The load balancer receives the request.
+- It decides which healthy server should handle it (using algorithms we'll cover later).
+- It forwards the request to that server.
+- The response returns through the load balancer to the client.
+
+### The design principle: stable interface, hidden complexity
+
+This embodies a key design principle: **clients should interact with a stable interface while the system manages its own internal complexity.**
+
+The client never sees:
+- How many servers exist
+- Which server is handling their request
+- When servers are added or removed
+- Which servers are healthy or unhealthy
+
+The client only sees: one endpoint that works.
+
+### What this enables
+
+Because clients talk to the load balancer, not individual servers:
+- **Servers can be added or removed without telling clients.** During a spike, you spin up new servers; the load balancer starts sending them traffic. Clients don't change anything.
+- **Maintenance is invisible.** You can take a server offline for updates; the load balancer stops sending it traffic. Clients keep working.
+- **Failure is invisible.** If a server dies, the load balancer stops routing to it. Clients never know.
+
+### Q3 summary
+
+Horizontal scaling gives you capacity, but it creates a coordination problem: how to distribute traffic across many machines without burdening clients. The load balancer solves this by becoming the single point of contact — presenting one stable interface to users while intelligently distributing requests across the fleet behind the scenes.
+
+---
+
+**Unit takeaway:** Horizontal scaling creates the coordination problem of distributing traffic across multiple servers. You cannot make clients decide — that couples them to your infrastructure and breaks when servers change. The load balancer sits in front as a single interface: clients talk to one endpoint, and the load balancer decides which healthy server handles each request, hiding all infrastructure complexity from users.
