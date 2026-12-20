@@ -3,8 +3,8 @@
 > **Core questions for this lecture**
 > 1. Why does a single server become both a capacity limit and a reliability risk (single point of failure) as applications grow, and why is load balancing an architectural necessity rather than just an optimization? *(documented below; see nested file on “traffic growth is rarely linear”)*
 > 2. What is the scaling challenge — why does vertical scaling (bigger server) hit diminishing returns, and why does the solution shift to distributing workload across many machines? *(documented below)*
-> 3. What new problem does horizontal scaling create (coordination/traffic distribution), and how does a load balancer solve it while presenting a single interface to users? *(documented below)*
-> 4. How does load balancing improve reliability beyond scalability — turning failure from a system-wide outage into a limited-impact event, and enabling safer maintenance/deployments?
+> 3. What new problem does horizontal scaling create (coordination/traffic distribution), and how does a load balancer solve it while presenting a single interface to users? *(documented below; see nested file on “what if the load balancer itself fails”)*
+> 4. How does load balancing improve reliability beyond scalability — turning failure from a system-wide outage into a limited-impact event, and enabling safer maintenance/deployments? *(documented below)*
 > 5. What is the overall journey from single server to load-balanced system, and what is the scope of this lecture vs. what will be covered later (algorithms, types, cloud solutions, HA)?
 
 ---
@@ -244,3 +244,81 @@ Horizontal scaling gives you capacity, but it creates a coordination problem: ho
 ---
 
 **Unit takeaway:** Horizontal scaling creates the coordination problem of distributing traffic across multiple servers. You cannot make clients decide — that couples them to your infrastructure and breaks when servers change. The load balancer sits in front as a single interface: clients talk to one endpoint, and the load balancer decides which healthy server handles each request, hiding all infrastructure complexity from users.
+
+---
+
+## Q4. How Load Balancing Improves Reliability Beyond Scalability
+
+### The core shift: from keeping servers alive to keeping the system available
+
+With a single server, you have a **single point of failure (SPOF)** — if it fails, the entire application goes down. With horizontal scaling and a load balancer in front of multiple machines, if one machine fails, the load balancer forwards incoming requests to the other healthy servers. The entire system stays reachable and continues operating.
+
+But the lecture goes deeper than just "one machine dies, another takes over." The real shift is in **mindset and architecture.**
+
+### Single server: every outage is a system outage
+
+When your application runs on one server, every failure becomes a total outage. It does not matter what caused it:
+
+- Hardware failure → application unavailable
+- Software crash → application unavailable
+- Routine maintenance (patching, restarting, upgrading) → application unavailable
+
+There is no alternate path. The user's request has nowhere else to go. The whole system is hostage to one machine.
+
+### Multiple servers with load balancing: failure has limited impact
+
+Once traffic is distributed across multiple servers behind a load balancer, the architecture becomes **failure-tolerant:**
+
+- Individual servers can come and go while the overall service continues operating.
+- If one server crashes, the load balancer detects it (health checks) and stops sending traffic to it. Requests go to the remaining healthy servers.
+- Users may not even notice a server died. The system keeps serving.
+
+This is the key idea: **reliability is no longer about keeping every single server alive forever. It is about ensuring that when components fail, the failures have limited impact.**
+
+Experienced architects do not design assuming components will never fail. They design **expecting failures** and building the system so that failures are contained.
+
+### Maintenance and deployments become less risky
+
+Reliability is not just about surviving unexpected crashes. It is also about planned changes:
+
+**Without load balancing (single server):**
+- To deploy a new version, you take the server down.
+- During that window, your application is unreachable.
+- Every deployment is an outage.
+
+**With load balancing (multiple servers):**
+- You can take one server out of the load balancer pool.
+- Deploy the new version to that server while others keep handling traffic.
+- Once verified, put it back and move to the next server.
+- Users never experience downtime.
+
+Deployments, upgrades, and infrastructure changes become far less risky because traffic can continue flowing through the remaining healthy servers while you work on others.
+
+### Reliability vs. capacity: both matter at scale
+
+The lecture's final point for this section: **at system scale, reliability becomes just as important as capacity.**
+
+Load balancing helps achieve both:
+
+- **Capacity:** distribute traffic across many servers to handle more users.
+- **Reliability:** redundancy plus intelligent traffic distribution means the system continues serving users even when individual components fail.
+
+You need both. A system that scales but crashes when one server dies is not truly scalable. A system that is reliable but cannot handle more traffic is not truly scalable either. Load balancing combines redundancy with intelligent distribution to deliver both.
+
+### Nested: What if the load balancer itself fails?
+
+You've identified the classic problem: if you have only one load balancer, it becomes a new single point of failure. If it dies, even healthy backend servers are unreachable.
+
+The answer is **load balancer high availability (HA)** — you do not rely on a single load balancer. Common approaches:
+
+- **Active-passive HA pair:** Two load balancers share a "floating" virtual IP. One handles traffic; if it fails, the other takes over the same IP automatically.
+- **Active-active:** Multiple load balancers share traffic simultaneously, often behind DNS round-robin or anycast, so no single one is critical.
+- **Cloud-managed LBs:** AWS ALB/NLB, Azure Load Balancer, GCP Cloud Load Balancing are built with redundancy across availability zones by the provider — you do not manage the HA yourself.
+
+So the load balancer *can* be a SPOF, but production systems eliminate that by making the load balancer layer redundant too. This is often covered in high-availability architecture, which the lecture notes will be revisited in the scalability section.
+
+> **Nested:** [What if the load balancer itself fails?](nested-load-balancer-failure.md) — the load balancer can become a new SPOF; production systems use active-passive HA pairs, active-active setups, or cloud-managed LBs with cross-zone redundancy to eliminate that risk.
+
+---
+
+**Unit takeaway:** With a single server, every failure is a system-wide outage because there is no alternate path. With load balancing across multiple machines, failure of one server is contained — the load balancer redirects traffic to healthy servers, and the system keeps operating. This changes the architect's mindset from "prevent all failures" to "assume failures will happen and limit their impact." It also makes maintenance and deployments safer, since servers can be updated one at a time without downtime. At scale, reliability is just as important as capacity, and load balancing delivers both through redundancy plus intelligent traffic distribution.
