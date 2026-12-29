@@ -3,7 +3,7 @@
 ## Lectures
 - [x] **[#29 — Introduction to Web Concepts](29-introduction-to-web-concepts.md)** *(4 min)*
 - [x] **[#30 — Web Sessions: Managing State in Web Applications](30-web-sessions-managing-state-in-web-applications.md)** *(16 min)*
-- [ ] **[#31 — Serialization: Data Exchange & Storage Formats](31-serialization-data-exchange-and-storage-formats.md)** *(12 min)*
+- [x] **[#31 — Serialization: Data Exchange & Storage Formats](31-serialization-data-exchange-and-storage-formats.md)** *(12 min)*
 - [ ] **[#32 — CORS: Cross-Origin Resource Sharing & Web Security](32-cors-cross-origin-resource-sharing-and-web-security.md)** *(14 min)*
 - [ ] **[#33 — Summary & Practical Applications](33-summary-and-practical-applications.md)** *(2 min)*
 
