@@ -4,7 +4,7 @@
 - [x] **[#29 — Introduction to Web Concepts](29-introduction-to-web-concepts.md)** *(4 min)*
 - [x] **[#30 — Web Sessions: Managing State in Web Applications](30-web-sessions-managing-state-in-web-applications.md)** *(16 min)*
 - [x] **[#31 — Serialization: Data Exchange & Storage Formats](31-serialization-data-exchange-and-storage-formats.md)** *(12 min)*
-- [ ] **[#32 — CORS: Cross-Origin Resource Sharing & Web Security](32-cors-cross-origin-resource-sharing-and-web-security.md)** *(14 min)*
+- [x] **[#32 — CORS: Cross-Origin Resource Sharing & Web Security](32-cors-cross-origin-resource-sharing-and-web-security.md)** *(14 min)*
 - [ ] **[#33 — Summary & Practical Applications](33-summary-and-practical-applications.md)** *(2 min)*
 
 ## Nested First-Principles Notes
@@ -13,7 +13,7 @@
 - **[What Does "Cloud-Native Application" Actually Mean?](nested-what-is-a-cloud-native-application.md)**
 
 ## Flagged Concepts to Revisit
-- [ ] **Session Security — Session Hijacking (XSS / Sniffing) vs. CSRF & Cookie Flags (`Secure`, `HttpOnly`, `SameSite`)** *(documented in [#30 Q7](30-web-sessions-managing-state-in-web-applications.md) → revisit alongside [#32 CORS & Web Security](32-cors-cross-origin-resource-sharing-and-web-security.md))*
+- [x] **Session Security — Session Hijacking (XSS / Sniffing) vs. CSRF & Cookie Flags (`Secure`, `HttpOnly`, `SameSite`)** *(documented in [#30 Q7](30-web-sessions-managing-state-in-web-applications.md) → connected and resolved alongside [#32 Q2 & Q4](32-cors-cross-origin-resource-sharing-and-web-security.md))*
 
 
 
